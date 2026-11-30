@@ -4,6 +4,7 @@ import { fmt, todayISO, fiberGoal } from '../plan.js';
 import { closeBlock, bindClose } from '../cierre.js';
 import { suggest } from '../sugerencias.js';
 import { suppCard, bindSuppCard } from '../suplementos.js';
+import { walkCard, bindWalkCard, walkWeek, walkBonus } from '../caminar.js';
 import { MEALS, maps, dayGet, dayPut, dayTotals, mealTotals, entryName, weightsAll, getSettings, streakAndAverage, photosByWeek, planWeek, parse, addDays } from '../store.js';
 
 const DAYS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
@@ -35,14 +36,17 @@ export async function hoy(app, profile) {
   const date = todayISO();
   const now = new Date();
   const [settings, m, day, weights, photos, prev] = await Promise.all([getSettings(), maps(), dayGet(date), weightsAll(), photosByWeek(), dayGet(addDays(date, -1))]);
-  const { streak, avg, perDay } = await streakAndAverage(profile, settings);
+  const [{ streak, avg, perDay }, walks] = await Promise.all([streakAndAverage(profile, settings), walkWeek(date, settings)]);
   const plan = profile.plan;
+  // Lo que has caminado hoy amplía un poco lo que puedes comer (la parte que elijas)
+  const extra = walkBonus(day, settings);
+  const goalKcal = plan.kcal + extra;
   const week = planWeek(profile, date);
   const tw = totalWeeks(profile);
   const paused = settings.pause && date >= settings.pause.from && (!settings.pause.to || date <= settings.pause.to);
   const eaten = dayTotals(day, m, true);
-  const left = plan.kcal - eaten.kcal;
-  let pct = eaten.kcal / plan.kcal;
+  const left = goalKcal - eaten.kcal;
+  let pct = eaten.kcal / goalKcal;
   if (paused && pct > 1) pct = 1; // en pausa no hay óxido
   const textDark = pct >= 0.5 && pct <= 1;
   const last = weights[weights.length - 1];
@@ -53,7 +57,7 @@ export async function hoy(app, profile) {
 
   // Ideas para llegar a la proteína y la fibra (desde las 16:00, con lo planificado del día)
   const planned = dayTotals(day, m);
-  const kcalLeft = plan.kcal - planned.kcal;
+  const kcalLeft = goalKcal - planned.kcal;
   const needs = paused || day.closedAt || !anyMeal || now.getHours() < 16 ? [] : [
     ['p', 'proteína', plan.protein - planned.p, 15],
     ['fi', 'fibra', fiberGoal(plan.kcal) - planned.fi, 6],
@@ -116,14 +120,14 @@ export async function hoy(app, profile) {
 
     <section class="glass card">
       <div class="row" style="gap:18px">
-        <div class="bowl-wrap" role="img" aria-label="${fmt(eaten.kcal)} de ${fmt(plan.kcal)} kcal consumidas">${bowl(pct)}
+        <div class="bowl-wrap" role="img" aria-label="${fmt(eaten.kcal)} de ${fmt(goalKcal)} kcal consumidas">${bowl(pct)}
           <div class="bowl-label" style="color:${textDark ? '#1B3A2F' : pct > 1 ? '#FFFFFF' : '#F2EADB'}">
             <span class="num" style="font-size:22px;font-weight:700;letter-spacing:-0.02em;line-height:1">${fmt(Math.abs(left))}</span>
             <span style="font-size:11px;font-weight:500;margin-top:2px">${left >= 0 ? 'restantes' : 'de más'}</span></div></div>
         <div class="col grow" style="gap:8px">
           <div class="between"><span class="muted" style="font-size:12px">Consumidas</span><span class="num" style="font-size:16px;font-weight:600">${fmt(eaten.kcal)} <span class="unit">kcal</span></span></div>
           <div style="height:1px;background:rgba(242,234,219,0.18)"></div>
-          <div class="between"><span class="muted" style="font-size:12px">Objetivo</span><span class="num" style="font-size:16px;font-weight:600">${fmt(plan.kcal)} <span class="unit">kcal</span></span></div>
+          <div class="between"><span class="col"><span class="muted" style="font-size:12px">Objetivo</span>${extra ? html`<span class="small num" style="color:var(--salvia);display:flex;align-items:center;gap:3px">${icon('steps', 11, 2)}+${fmt(extra)}</span>` : ''}</span><span class="num" style="font-size:16px;font-weight:600">${fmt(goalKcal)} <span class="unit">kcal</span></span></div>
         </div>
       </div>
       <div class="macros">
@@ -148,6 +152,8 @@ export async function hoy(app, profile) {
 
     ${suppCard(settings, day, m)}
 
+    ${walkCard(day, walks, settings, date)}
+
     ${anyMeal ? html`<section class="glass card" style="gap:0;padding:10px 14px 6px">
       <div class="between" style="padding-bottom:4px"><h2 class="h2">Comidas de hoy</h2><span class="row" style="gap:12px"><a class="link" href="#/menus?fecha=${addDays(date, -1)}" style="font-size:12px;color:var(--apagado)" aria-label="Ver o completar lo de ayer">Ayer</a><a class="link" href="#/menus?fecha=${date}" style="font-size:12px">Ver el día</a></span></div>
       ${MEALS.map(mealRow).join('')}</section>
@@ -171,6 +177,7 @@ export async function hoy(app, profile) {
 
   bindClose(app, date, profile, () => hoy(app, profile));
   bindSuppCard(app, day, settings, m, () => hoy(app, profile));
+  bindWalkCard(app, date, () => hoy(app, profile));
 
   // Tocar una barra de macros: de qué alimentos viene
   const MK = { P: ['p', plan.protein], H: ['h', plan.carbs], G: ['g', plan.fat], F: ['fi', fiberGoal(plan.kcal)] };

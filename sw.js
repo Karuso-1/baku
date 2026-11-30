@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el móvil para que abra sin conexión.
 // Cambia VERSION en cada publicación para que el móvil descargue lo nuevo.
-const VERSION = 'baku-v0.9.13';
+const VERSION = 'baku-v0.9.15';
 const FILES = [
   './',
   'index.html',
@@ -17,6 +17,8 @@ const FILES = [
   'js/fibra.js',
   'js/sugerencias.js',
   'js/suplementos.js',
+  'js/caminar.js',
+  'js/caminar-leer.js',
   'js/desglose.js',
   'js/saturadas.js',
   'js/dia.js',
@@ -58,19 +60,25 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// Primero la red (para ver siempre lo último) y, si no hay conexión, la copia guardada
+// Primero la red (para ver siempre lo último). Si no contesta en 3 s (sin conexión o bloqueos de
+// IPs de Cloudflare en días de partido), la copia guardada; la red sigue de fondo y la actualiza.
+// El lector de capturas (js/vendor/tesseract, ~6 MB) no se guarda al instalar: se guarda la primera vez que se usa.
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.includes('/api/')) return;
-  e.respondWith(
-    fetch(e.request)
-      .then((res) => {
-        const copy = res.clone();
-        caches.open(VERSION).then((c) => c.put(e.request, copy));
-        return res;
-      })
-      .catch(() => caches.match(e.request).then((r) => r || caches.match('index.html')))
-  );
+  const net = fetch(e.request).then((res) => {
+    if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(e.request, copy)); }
+    return res;
+  });
+  const cached = () => caches.match(e.request).then((r) => r || (e.request.mode === 'navigate' ? caches.match('index.html') : undefined));
+  e.waitUntil(net.catch(() => {}));
+  e.respondWith(new Promise((resolve) => {
+    let done = false;
+    const give = (r) => { if (!done && r) { done = true; resolve(r); } };
+    const timer = setTimeout(() => cached().then(give), 3000);
+    net.then((r) => { clearTimeout(timer); give(r); })
+      .catch(() => { clearTimeout(timer); cached().then((r) => { give(r); if (!done) { done = true; resolve(Response.error()); } }); });
+  }));
 });
 
 // ---------- Recordatorios ----------

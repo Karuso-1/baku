@@ -13,13 +13,14 @@ Web instalable (PWA) para Android. Los datos se guardan en el navegador del móv
 - Perfil: foto, plan, datos editables, modo discreto (tapa peso, IMC y kg; botón de ojo en Hoy y Progreso, solo en ese móvil), pausar el plan, fondo (paletas o foto), copia de seguridad y restaurar.
 - Avisos (con cuenta): pesaje y foto semanal activados; planificar la semana, apuntar comidas y "llevas días sin entrar" opcionales. Máximo 1 al día, horas de silencio, pausa, y botón "No me avises de esto" en cada aviso.
 - Privacidad: página `#/privacidad` y casilla de consentimiento al crear cuenta.
+- Caminar: tarjeta en Hoy para apuntar paseos a mano o con una captura de Strava, Samsung Health… (se lee en el móvil con Tesseract, `js/caminar-leer.js`). Baku calcula las kcal netas con tu peso y suma a tu objetivo nada, la mitad (por defecto) o todo. Resumen de la semana.
 - Objetivo alcanzado: pasar a mantenimiento o nuevo objetivo.
 - Sin conexión e instalable (manifest + service worker). Logo provisional.
 
 ## Estructura
 - `index.html`, `css/app.css`
 - `js/app.js` rutas · `js/db.js` base de datos · `js/store.js` datos y cálculos · `js/plan.js` plan
-- `js/ui.js` piezas comunes · `js/theme.js` paletas · `js/fill.js` rellenar automático · `js/seed.js` biblioteca de alimentos · `js/diet.js` dietas y alérgenos · `js/comedor.js` platos de comedor
+- `js/ui.js` piezas comunes · `js/theme.js` paletas · `js/fill.js` rellenar automático · `js/seed.js` biblioteca de alimentos · `js/diet.js` dietas y alérgenos · `js/comedor.js` platos de comedor · `js/caminar.js` caminatas · `js/vendor/tesseract/` lector de capturas (se descarga la primera vez que se usa)
 - `js/screens/` una pantalla por archivo
 - `sw.js`: **sube `VERSION` en cada publicación**
 

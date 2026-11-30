@@ -4,6 +4,7 @@
 import { html, icon, bowl, tube, $, $$, sheet, toast } from './ui.js';
 import { fmt, fiberGoal } from './plan.js';
 import { MEALS, maps, dayGet, dayPut, dayTotals, getSettings, streakAndAverage } from './store.js';
+import { walkBonus } from './caminar.js';
 
 // Elige siempre la misma frase para el mismo día (así no cambia al volver a abrir el resumen)
 const pick = (list, seed) => {
@@ -122,7 +123,8 @@ export async function closeDay(date, profile, rerender) {
 export async function summary(date, profile, rerender) {
   const [day, m, settings] = await Promise.all([dayGet(date), maps(), getSettings()]);
   const { streak, avg } = await streakAndAverage(profile, settings);
-  const plan = profile.plan;
+  // El objetivo del día incluye la parte de lo caminado que sumas a lo que puedes comer
+  const plan = { ...profile.plan, kcal: profile.plan.kcal + walkBonus(day, settings) };
   const t = dayTotals(day, m, true);
   const planned = MEALS.filter(([k]) => day.meals[k].length).length;
   const done = MEALS.filter(([k]) => day.meals[k].length && day.done[k]).length;
@@ -146,7 +148,7 @@ export async function summary(date, profile, rerender) {
           <span class="cierre-status num" style="color:${toneColor};border-color:${toneColor}">${status}</span></div>
       </div>
       <div class="macros" style="margin-top:12px">
-        ${[['Proteína', 'P', t.p, plan.protein], ['Hidratos', 'H', t.h, plan.carbs], ['Grasas', 'G', t.g, plan.fat], ['Fibra', 'F', t.fi, fiberGoal(plan.kcal)]].map(([l, k, v, g]) =>
+        ${[['Proteína', 'P', t.p, plan.protein], ['Hidratos', 'H', t.h, plan.carbs], ['Grasas', 'G', t.g, plan.fat], ['Fibra', 'F', t.fi, fiberGoal(profile.plan.kcal)]].map(([l, k, v, g]) =>
           html`<div class="col" style="gap:5px"><span class="muted small">${l}</span>${tube(k, k === 'F' ? Math.min(v, g) : v, g)}<span class="num" style="font-size:12px;font-weight:500">${fmt(v)} / ${fmt(g)} g</span></div>`).join('')}
       </div>
       <div class="num" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px">
