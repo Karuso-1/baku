@@ -3,7 +3,7 @@
 // en el resto la saturada se estima con satOf() a partir de la grasa y el tipo de alimento (son cantidades muy pequeñas).
 export const SAT = {
   // Proteínas
-  'Muslo de pollo sin piel': 1.2, 'Pavo en lonchas': 0.6, 'Ternera magra': 2, 'Lomo de cerdo': 2.4, 'Carne picada mixta': 6.2,
+  'Muslo de pollo sin piel': 1.2, 'Pavo en lonchas': 0.6, 'Pollo en lonchas': 0.6, 'Ternera magra': 2, 'Lomo de cerdo': 2.4, 'Carne picada mixta': 6.2,
   'Salmón': 2.5, 'Huevo': 2.6, 'Tofu': 1, 'Jamón serrano': 4.5, 'Pollo entero con piel': 4.3, 'Contramuslo de pollo': 3.1,
   'Alitas de pollo': 3.9, 'Pollo asado': 2.6, 'Muslo de pavo': 2, 'Pato': 5.8, 'Codorniz': 2.2, 'Hígado de pollo': 1.6,
   'Filete de ternera': 2.7, 'Solomillo de ternera': 2.4, 'Entrecot de ternera': 6.5, 'Ternera para guisar': 3.2,

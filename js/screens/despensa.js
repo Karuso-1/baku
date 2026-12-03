@@ -10,10 +10,12 @@ import { foodAmountSheet } from './menus.js';
 import { mealNow } from './hoy.js';
 import { db } from '../db.js';
 import { recipeImg } from '../recetario.js';
+import { cmpResume, cmpHref } from './comparar.js';
 
 function header(tab) {
   const t = (k, href, l) => `<a role="tab" href="${href}" aria-selected="${tab === k}" style="border-radius:999px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:13px;${tab === k ? 'background:var(--crema);color:var(--fondo);font-weight:600' : 'color:#fff'}">${l}</a>`;
-  return html`<div class="row" style="gap:10px;padding:0 4px"><span class="title-ic glass flat">${icon('despensa', 18, 2)}</span><h1 class="h1">Despensa</h1></div>
+  return html`<div class="row" style="gap:10px;padding:0 4px"><span class="title-ic glass flat">${icon('despensa', 18, 2)}</span><h1 class="h1">Despensa</h1>
+    ${tab === 'alimentos' ? `<a class="icon-btn glass flat" href="#/despensa/comparar" aria-label="Comparar dos alimentos" style="margin-left:auto">${icon('compare', 17, 2)}</a>` : ''}</div>
   <div class="seg glass" role="tablist" aria-label="Apartados" style="height:44px;grid-template-columns:repeat(3,minmax(0,1fr))">
     ${t('recetas', '#/despensa', 'Recetas')}${t('alimentos', '#/despensa/alimentos', 'Alimentos')}${t('comedor', '#/despensa/comedor', 'Comedor')}</div>`;
 }
@@ -74,6 +76,7 @@ export function fromOFF(p) {
     cat: guessCat(p.categories_tags),
     kcal: Math.round(kcal), p: +(n.proteins_100g || 0).toFixed(1), h: +(n.carbohydrates_100g || 0).toFixed(1), g: +(n.fat_100g || 0).toFixed(1), fi: +(n.fiber_100g || 0).toFixed(1),
     ...(n['saturated-fat_100g'] != null ? { sat: +(+n['saturated-fat_100g']).toFixed(1) } : {}),
+    ...(n.salt_100g != null ? { sal: +(+n.salt_100g).toFixed(2) } : {}),
     portions: sq > 0 ? [{ name: '1 ración', g: Math.round(sq), default: true }] : [],
     barcode: p.code, quantity: p.quantity || '', source: 'off', tags: tagsFromOFF(p),
   };
@@ -208,6 +211,7 @@ export async function fichaAlimento(app, profile, id) {
       <span class="col"><span class="muted small">Por 100 g</span><span class="num" style="font-size:22px;font-weight:600">${fmt(f.kcal)} <span class="unit">kcal</span></span></span>
       <span class="num row" style="gap:10px;font-size:12px">${[['Proteína', f.p], ['Hidratos', f.h], ['Grasas', f.g], ['Fibra', f.fi || 0]].map(([l, v]) => `<span class="col" style="align-items:center"><span style="font-weight:600">${fmt(v, v % 1 && v < 10 ? 1 : 0)} g</span><span class="muted small">${l}</span></span>`).join('')}</span></section>
     ${f.sat != null && f.sat !== '' && f.g >= 1 ? `<span class="muted small num" style="padding:0 6px;margin-top:-6px">De las grasas, ${fmt(+f.sat, f.sat < 10 ? 1 : 0)} g son saturadas (por 100 g)</span>` : ''}
+    ${f.sal != null && f.sal !== '' ? `<span class="muted small num" style="padding:0 6px;margin-top:-6px">Sal: ${String(+f.sal).replace('.', ',')} g por 100 g</span>` : ''}
     ${dietCard(tagsOf([f]), m.diet)}
     <section class="glass card" style="gap:0;padding:12px 14px 6px">
       <div class="between" style="padding-bottom:2px"><h2 class="h2">Raciones habituales</h2><span class="muted small">Así no tienes que pesar</span></div>
@@ -218,7 +222,7 @@ export async function fichaAlimento(app, profile, id) {
     ${inRecipes.length ? html`<section class="glass card" style="gap:0;padding:12px 14px 4px"><div class="between" style="padding-bottom:2px"><h2 class="h2">Sale en tus recetas</h2><span class="muted small num">${inRecipes.length}</span></div>
       ${inRecipes.map((r) => `<a href="#/receta/${r.id}" class="list-row" style="text-decoration:none;color:#fff"><span class="grow" style="font-size:14px">${esc(r.name)}</span><span class="muted">${icon('chev', 14, 2)}</span></a>`).join('')}</section>` : ''}
     <div class="spacer"></div>
-    <button class="btn" id="add">${icon('plus', 18, 2.2)}Añadir a un día</button>
+    <div style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px"><a class="btn ghost" href="${cmpHref(id)}" style="padding:0 18px">${icon('compare', 18, 2)}Comparar</a><button class="btn" id="add">${icon('plus', 18, 2.2)}Añadir a un día</button></div>
   </div>`;
   $('#back', app).addEventListener('click', () => history.back());
   $('#like', app).addEventListener('click', () => { f.liked = !f.liked; if (f.liked) f.hidden = false; save(); });
@@ -345,6 +349,8 @@ export function scanResult(p, onDone) {
         food.cat = cat;
         await foodPut(food);
         close();
+        // Si venías de comparar, vuelve a la comparación con este producto puesto
+        if (cmpResume(food.id)) { setTimeout(() => toast('Guardado en la Despensa'), 250); return; }
         location.hash = `#/alimento/${food.id}`;
         setTimeout(() => toast('Guardado en la Despensa'), 250);
         onDone && onDone();

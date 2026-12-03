@@ -7,7 +7,7 @@
 //   Alérgenos (los 14 de la UE): gl gluten · cr crustáceos · hu huevo · pe pescado · ca cacahuete · so soja
 //   la leche · fc frutos de cáscara · ap apio · mo mostaza · se sésamo · su sulfitos · al altramuces · ml moluscos
 export const CATEGORIES = ['Proteínas', 'Legumbres', 'Hidratos', 'Verduras', 'Frutas', 'Lácteos', 'Grasas', 'Bebidas', 'Platos', 'Otros'];
-export const CATALOG_VERSION = 10;
+export const CATALOG_VERSION = 11;
 
 const f = (name, cat, kcal, p, h, g, portions = [], tags = '') => ({ name, cat, kcal, p, h, g, portions, tags: tags.split(' ').filter(Boolean) });
 const r = (name, g, def = false) => ({ name, g, default: def });
@@ -19,6 +19,7 @@ const TOP = [
   f('Pechuga de pollo', P, 110, 23, 0, 1.5, [r('1 filete', 150, true)], 'C'),
   f('Muslo de pollo sin piel', P, 120, 20, 0, 4.5, [r('1 muslo', 110, true)], 'C'),
   f('Pavo en lonchas', P, 104, 19, 2, 2, [r('1 loncha', 15, true)], 'C'),
+  f('Pollo en lonchas', P, 100, 18.5, 1.5, 2, [r('1 loncha', 15, true)], 'C'),
   f('Ternera magra', P, 130, 21, 0, 5, [r('1 filete', 150, true)], 'C'),
   f('Lomo de cerdo', P, 150, 21, 0, 7, [r('1 filete', 120, true)], 'C'),
   f('Carne picada mixta', P, 220, 18, 0, 16, [r('1 ración', 125, true)], 'C'),

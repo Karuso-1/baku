@@ -46,14 +46,14 @@ export async function menus(app, profile, params) {
     const items = day.meals[k];
     const t = mealTotals(day, k, m);
     const done = !!day.done[k];
-    return html`<section class="glass card" style="gap:4px;padding:12px 14px 8px">
+    return html`<section class="glass card" data-drop="${k}" style="gap:4px;padding:12px 14px 8px">
       <div class="between">
         <span class="row" style="gap:8px">${items.length ? `<button class="meal-toggle" data-meal="${k}" aria-pressed="${done}" aria-label="${label}: ${done ? 'hecha' : 'pendiente'}" style="width:24px;height:24px;border:0;padding:0;background:transparent;display:flex;color:${done ? 'var(--salvia)' : 'rgba(242,234,219,0.6)'}">${done ? `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.3l3 3 6-6" stroke="#1B3A2F" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>` : icon('dashed', 22, 1.6)}</button>` : ''}
         <h2 class="h2">${label}</h2></span>
         ${items.length ? `<span class="col" style="align-items:flex-end"><span class="num" style="font-size:15px;font-weight:600">${fmt(t.kcal)} <span class="unit">kcal</span></span><span class="muted num" style="font-size:10px">${macroLine(t)}</span></span>` : ''}</div>
       ${items.map((e, i) => {
         const n = entryNutr(e, m);
-        return `<div class="list-row" style="padding:6px 0"><button data-edit="${k}:${i}" aria-label="Cambiar la cantidad de ${esc(entryName(e, m))}" style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;padding:0;background:none;color:#fff;text-align:left;font:inherit"><span class="col grow" style="min-width:0"><span class="ellipsis" style="font-size:14px">${esc(entryName(e, m))}</span><span class="muted small row" style="gap:4px">${e.kind === 'recipe' ? 'Receta' : 'Alimento'} · ${entryAmount(e, m)}<span style="display:flex;opacity:.7">${icon('edit', 11, 2)}</span></span></span>
+        return `<div class="list-row drag-row" data-drag="${k}:${i}" style="padding:6px 0"><button data-edit="${k}:${i}" aria-label="Cambiar la cantidad de ${esc(entryName(e, m))}" style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;padding:0;background:none;color:#fff;text-align:left;font:inherit"><span class="col grow" style="min-width:0"><span class="ellipsis" style="font-size:14px">${esc(entryName(e, m))}</span><span class="muted small row" style="gap:4px">${e.kind === 'recipe' ? 'Receta' : 'Alimento'} · ${entryAmount(e, m)}<span style="display:flex;opacity:.7">${icon('edit', 11, 2)}</span></span></span>
           <span class="num" style="font-size:13px;font-weight:600;width:62px;text-align:right">${fmt(n.kcal)} <span class="unit">kcal</span></span></button>
           <button class="icon-btn plain" data-del="${k}:${i}" aria-label="Quitar ${esc(entryName(e, m))}" style="color:var(--apagado)">${icon('close', 14, 2)}</button></div>`;
       }).join('')}
@@ -92,13 +92,27 @@ export async function menus(app, profile, params) {
   </div>`;
 
   const save = async () => { await dayPut(day); menus(app, profile, params); };
+  // Pasar un plato a otra comida (si lo pusiste en la comida y era la cena)
+  const move = (k, i, to) => {
+    if (k === to) return;
+    const [e] = day.meals[k].splice(i, 1);
+    day.meals[to].push(e);
+    if (!day.meals[k].length) delete day.done[k];
+    save(); toast(`Movido a ${MEAL_NAME[to].toLowerCase()}`);
+  };
+  const dragging = dragMeals(app, move);
   $$('.meal-toggle', app).forEach((b) => b.addEventListener('click', () => { day.done[b.dataset.meal] = !day.done[b.dataset.meal]; save(); }));
   $$('[data-edit]', app).forEach((b) => b.addEventListener('click', () => {
+    if (dragging()) return;
     const [k, i] = b.dataset.edit.split(':');
     const e = day.meals[k][+i];
     const href = e.kind === 'recipe' ? `#/receta/${e.id}` : `#/alimento/${e.id}`;
-    const extra = `<div class="row" style="justify-content:space-between;padding:2px 4px"><a class="link" href="${href}" style="font-size:13px">Ver ${e.kind === 'recipe' ? 'receta' : 'ficha'}</a><button class="link" id="quitar" style="font-size:13px;color:var(--oxido-claro)">Quitar de ${MEAL_NAME[k].toLowerCase()}</button></div>`;
-    const onMount = ({ el, close }) => $('#quitar', el).addEventListener('click', () => { close(); day.meals[k].splice(+i, 1); if (!day.meals[k].length) delete day.done[k]; save(); });
+    const extra = `<div class="col" style="gap:6px"><span class="label">Mover a</span><div class="row" style="gap:6px;flex-wrap:wrap">${MEALS.filter(([x]) => x !== k).map(([x, l]) => `<button class="chip-s" data-move="${x}">${l}</button>`).join('')}</div></div>
+      <div class="row" style="justify-content:space-between;padding:2px 4px"><a class="link" href="${href}" style="font-size:13px">Ver ${e.kind === 'recipe' ? 'receta' : 'ficha'}</a><button class="link" id="quitar" style="font-size:13px;color:var(--oxido-claro)">Quitar de ${MEAL_NAME[k].toLowerCase()}</button></div>`;
+    const onMount = ({ el, close }) => {
+      $('#quitar', el).addEventListener('click', () => { close(); day.meals[k].splice(+i, 1); if (!day.meals[k].length) delete day.done[k]; save(); });
+      $$('[data-move]', el).forEach((x) => x.addEventListener('click', () => { close(); move(k, +i, x.dataset.move); }));
+    };
     if (e.kind === 'recipe') {
       const r = m.recipes[e.id];
       if (!r) return;
@@ -159,6 +173,93 @@ export async function menus(app, profile, params) {
       })),
     });
   });
+}
+
+// ---------- Arrastrar un plato a otra comida ----------
+// Mantén pulsado un plato (medio segundo) y suéltalo en otra comida. Mientras no lo mantienes, la pantalla se desplaza normal.
+// Devuelve una función que dice si se acaba de arrastrar (para no abrir la hoja de cantidad al soltar).
+let dragCleanup = null;
+function dragMeals(app, onMove) {
+  dragCleanup?.();
+  let timer = null, start = null, drag = null, justDropped = 0, raf = 0;
+  const cards = () => $$('[data-drop]', app);
+  const cardAt = (y) => cards().find((c) => { const r = c.getBoundingClientRect(); return y >= r.top && y <= r.bottom; });
+  const blockScroll = (e) => { if (drag) e.preventDefault(); };
+  const cancelPress = () => { clearTimeout(timer); timer = null; start = null; };
+  const end = (drop) => {
+    cancelAnimationFrame(raf);
+    document.removeEventListener('touchmove', blockScroll);
+    document.body.classList.remove('dragging');
+    if (!drag) return;
+    const { row, ghost, from, over } = drag;
+    ghost.remove(); row.classList.remove('drag-src');
+    cards().forEach((c) => c.classList.remove('drop-on'));
+    drag = null; justDropped = Date.now();
+    const to = over?.dataset.drop;
+    if (drop && to && to !== from[0]) onMove(from[0], from[1], to);
+  };
+  const autoScroll = () => {
+    if (!drag) return;
+    const y = drag.y, h = innerHeight;
+    if (y < 110) scrollBy(0, -Math.ceil((110 - y) / 8));
+    else if (y > h - 130) scrollBy(0, Math.ceil((y - (h - 130)) / 8));
+    raf = requestAnimationFrame(autoScroll);
+  };
+  const begin = (row, y) => {
+    const [k, i] = row.dataset.drag.split(':');
+    const r = row.getBoundingClientRect();
+    const ghost = document.createElement('div');
+    ghost.className = 'drag-ghost glass';
+    ghost.innerHTML = row.querySelector('[data-edit]').innerHTML;
+    ghost.style.top = `${r.top}px`;
+    document.body.appendChild(ghost);
+    row.classList.add('drag-src');
+    document.body.classList.add('dragging');
+    document.addEventListener('touchmove', blockScroll, { passive: false });
+    if (navigator.vibrate) navigator.vibrate(25);
+    drag = { row, ghost, from: [k, +i], dy: y - r.top, y, over: null };
+    move(y);
+    raf = requestAnimationFrame(autoScroll);
+  };
+  const move = (y) => {
+    drag.y = y;
+    drag.ghost.style.top = `${y - drag.dy}px`;
+    const over = cardAt(y);
+    if (over !== drag.over) {
+      drag.over?.classList.remove('drop-on');
+      if (over && over.dataset.drop !== drag.from[0]) over.classList.add('drop-on');
+      drag.over = over;
+    }
+  };
+  $$('[data-drag]', app).forEach((row) => {
+    row.addEventListener('pointerdown', (e) => {
+      if (e.button || e.target.closest('[data-del]')) return;
+      start = { x: e.clientX, y: e.clientY };
+      timer = setTimeout(() => { timer = null; begin(row, start.y); }, 450);
+    });
+    row.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+  // Se escucha en toda la ventana para seguir el dedo aunque salga de la fila
+  const onMoveEv = (e) => {
+    if (drag) { move(e.clientY); return; }
+    if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) cancelPress();
+  };
+  const onUp = () => { cancelPress(); end(true); };
+  const onCancel = () => { cancelPress(); end(false); };
+  window.addEventListener('pointermove', onMoveEv);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onCancel);
+  // Al volver a pintar la pantalla o salir de ella, se quitan los escuchadores anteriores
+  dragCleanup = () => {
+    onCancel();
+    window.removeEventListener('pointermove', onMoveEv);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onCancel);
+    window.removeEventListener('hashchange', dragCleanup);
+    dragCleanup = null;
+  };
+  window.addEventListener('hashchange', dragCleanup);
+  return () => Date.now() - justDropped < 400;
 }
 
 // ---------- Compartir el menú en PDF ----------

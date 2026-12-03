@@ -16,6 +16,7 @@ import { startSync } from './sync.js';
 import { showTips } from './tips.js';
 import { avisos } from './screens/avisos.js';
 import { compra } from './screens/compra.js';
+import { compararAlimentos } from './screens/comparar.js';
 import { privacidad } from './screens/privacidad.js';
 import { startAvisos } from './avisos.js';
 import { clearAddCtx } from './dia.js';
@@ -50,6 +51,7 @@ const ROUTES = [
   [/^\/despensa$/, 'despensa', despensaRecetas],
   [/^\/despensa\/alimentos$/, 'despensa', despensaAlimentos],
   [/^\/despensa\/comedor$/, 'despensa', despensaComedor],
+  [/^\/despensa\/comparar$/, null, compararAlimentos],
   [/^\/comedor\/menu$/, null, comedorMenu],
   [/^\/alimento\/nuevo$/, null, (a, p, q) => altaManual(a, p, q, null)],
   [/^\/alimento\/([\w-]+)\/editar$/, null, (a, p, q, id) => altaManual(a, p, q, id)],

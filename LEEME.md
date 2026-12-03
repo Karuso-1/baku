@@ -6,8 +6,9 @@ Web instalable (PWA) para Android. Los datos se guardan en el navegador del móv
 - Bienvenida, test de 4 pasos y plan (Mifflin-St Jeor × actividad − déficit, macros, mínimo 1.500 kcal).
 - Hoy: cuenco animado con lo comido, tubos de macros, comidas del día (pendiente/hecha), racha, peso, foto semanal y media de la semana.
 - Progreso: gráfica con proyección, anotar peso (recalcula el plan), fotos semanales (frontal, lateral, trasera) y comparar (lado a lado o deslizar, zoom, guardar imagen).
-- Menús: semana, día por comidas, añadir platos, cambiar, rellenar día/semana con propuesta antes de aplicar, copiar día y repetir semana.
+- Menús: semana, día por comidas, añadir platos, mover un plato a otra comida (mantener pulsado y arrastrar, o «Mover a» en su hoja), cambiar, rellenar día/semana con propuesta antes de aplicar, copiar día y repetir semana.
 - Despensa: biblioteca de 612 alimentos (con un apartado Platos: rebozados, a la plancha, guisos, arroces, pasta, bocadillos y comida rápida) con buscador sin tildes, recetas (con foto), alimentos por categorías con me gusta/oculto, ficha con raciones, búsqueda en Open Food Facts, escáner de códigos de barras, alta manual y "Llena tu despensa".
+- Comparar alimentos (`js/screens/comparar.js`, `#/despensa/comparar`): dos a la vez, por ración o por 100 g, con el mejor de cada fila marcado y un resumen según tu objetivo. Desde la ficha o el icono de balanza en Alimentos; se elige de la despensa, de Open Food Facts o escaneando.
 - Dietas y alérgenos: vegetariana, vegana, sin gluten, sin lactosa y los 14 alérgenos de la UE, con iconos en fichas y recetas. Lo que no encaja no sale en las propuestas.
 - Comedor: 65 platos típicos de comedor ya calculados y "Montar el menú de hoy" con ración pequeña, normal o grande.
 - Perfil: foto, plan, datos editables, modo discreto (tapa peso, IMC y kg; botón de ojo en Hoy y Progreso, solo en ese móvil), pausar el plan, fondo (paletas o foto), copia de seguridad y restaurar.

@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el móvil para que abra sin conexión.
 // Cambia VERSION en cada publicación para que el móvil descargue lo nuevo.
-const VERSION = 'baku-v0.9.15';
+const VERSION = 'baku-v0.9.16';
 const FILES = [
   './',
   'index.html',
@@ -43,6 +43,7 @@ const FILES = [
   'js/screens/compra.js',
   'js/screens/recetas.js',
   'js/screens/despensa.js',
+  'js/screens/comparar.js',
   'js/screens/perfil.js',
   'icons/icon-192.png',
   'icons/icon-512.png',
