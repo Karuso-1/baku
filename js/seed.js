@@ -7,7 +7,7 @@
 //   Alérgenos (los 14 de la UE): gl gluten · cr crustáceos · hu huevo · pe pescado · ca cacahuete · so soja
 //   la leche · fc frutos de cáscara · ap apio · mo mostaza · se sésamo · su sulfitos · al altramuces · ml moluscos
 export const CATEGORIES = ['Proteínas', 'Legumbres', 'Hidratos', 'Verduras', 'Frutas', 'Lácteos', 'Grasas', 'Bebidas', 'Platos', 'Otros'];
-export const CATALOG_VERSION = 11;
+export const CATALOG_VERSION = 12;
 
 const f = (name, cat, kcal, p, h, g, portions = [], tags = '') => ({ name, cat, kcal, p, h, g, portions, tags: tags.split(' ').filter(Boolean) });
 const r = (name, g, def = false) => ({ name, g, default: def });
@@ -678,6 +678,8 @@ const MORE = [
   f('Fajitas de pollo', T, 180, 12, 18, 6.5, [r('2 fajitas', 250, true)], 'gl C'),
   f('Burrito de carne', T, 200, 9, 24, 7.5, [r('1 burrito', 300, true)], 'gl la C'),
   f('Tacos de carne', T, 210, 11, 18, 10.5, [r('3 tacos', 240, true)], 'la C'),
+  f('French tacos', T, 240, 10, 24, 11.5, [r('1 french tacos M', 450, true), r('1 french tacos L', 650), r('1 french tacos XL', 900)], 'gl la C'),
+  f('Tequeños', T, 320, 10, 30, 18, [r('1 tequeño', 30, true), r('6 tequeños', 180)], 'A gl la hu'),
   // ---------- Platos: postres y dulces caseros ----------
   f('Tortitas americanas', T, 225, 6, 33, 7.5, [r('3 tortitas', 150, true)], 'gl hu la'),
   f('Torrijas', T, 260, 6, 35, 11, [r('1 torrija', 100, true)], 'gl hu la'),

@@ -96,7 +96,7 @@ export const SAT = {
   'Ensalada de pasta': 1.1, 'Bocadillo de tortilla': 1.4, 'Bocadillo de calamares': 1.2, 'Bocadillo de lomo con queso': 3.6,
   'Sándwich vegetal': 1.8, 'Croissant mixto': 10, 'Tostada con aguacate': 2, 'Quiche lorraine': 8.5, 'Perrito caliente': 5,
   'Hamburguesa con queso': 5.8, 'Hamburguesa de pollo crujiente': 2.2, 'Pizza cuatro quesos': 6.5, 'Pizza pepperoni': 5.5,
-  'Fajitas de pollo': 1.8, 'Burrito de carne': 3, 'Tacos de carne': 3.8, 'Tortitas americanas': 2.3, 'Torrijas': 3,
+  'Fajitas de pollo': 1.8, 'Burrito de carne': 3, 'Tacos de carne': 3.8, 'French tacos': 4.5, 'Tequeños': 7, 'Tortitas americanas': 2.3, 'Torrijas': 3,
   'Pulpo a la gallega': 0.9, 'Callos': 3.5, 'Migas': 5, 'Patatas a la riojana': 2.2, 'Patatas a lo pobre': 1.3,
   'Cocido madrileño': 2.8, 'Caldo gallego': 0.9, 'Marmitako': 0.8, 'Merluza en salsa verde': 0.8, 'Bacalao al pil pil': 2.4,
   'Zarzuela de pescado': 0.7, 'Arroz al horno': 2, 'Arroz con verduras': 0.5, 'Risotto de setas': 2.8,
