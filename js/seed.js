@@ -7,7 +7,7 @@
 //   Alérgenos (los 14 de la UE): gl gluten · cr crustáceos · hu huevo · pe pescado · ca cacahuete · so soja
 //   la leche · fc frutos de cáscara · ap apio · mo mostaza · se sésamo · su sulfitos · al altramuces · ml moluscos
 export const CATEGORIES = ['Proteínas', 'Legumbres', 'Hidratos', 'Verduras', 'Frutas', 'Lácteos', 'Grasas', 'Bebidas', 'Platos', 'Otros'];
-export const CATALOG_VERSION = 13;
+export const CATALOG_VERSION = 14;
 
 const f = (name, cat, kcal, p, h, g, portions = [], tags = '') => ({ name, cat, kcal, p, h, g, portions, tags: tags.split(' ').filter(Boolean) });
 const r = (name, g, def = false) => ({ name, g, default: def });
@@ -604,7 +604,7 @@ const MORE = [
   f('Escalope de ternera empanado', T, 250, 17, 14, 14, [r('1 escalope', 140, true)], 'gl hu C'),
   f('Alitas de pollo fritas', T, 270, 24, 3, 18, [r('6 alitas', 150, true)], 'C'),
   f('Alitas de pollo al horno', T, 220, 24, 0, 13.5, [r('6 alitas', 150, true)], 'C'),
-  f('Alitas de pollo a la brasa', T, 215, 25, 0, 12.5, [r('6 alitas', 150, true), r('1 alita', 25)], 'C'),
+  f('Alitas de pollo a l\'ast', T, 215, 25, 0, 12.5, [r('6 alitas', 150, true), r('1 alita', 25)], 'C'),
   f('Merluza a la romana', T, 200, 13, 10, 12, [r('2 rodajas', 150, true)], 'pe gl hu'),
   f('Boquerones fritos', T, 260, 19, 8, 17, [r('1 ración', 120, true)], 'pe gl'),
   f('Pescaíto frito', T, 240, 17, 9, 15, [r('1 ración', 150, true)], 'pe gl'),
