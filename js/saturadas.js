@@ -80,7 +80,7 @@ export const SAT = {
   'Rollito de primavera': 2.2, 'Falafel': 2.3, 'Pan de ajo': 9, 'Pollo al curry': 3, 'Arroz tres delicias': 0.8,
   'Tallarines con verduras (wok)': 0.6, 'Wrap de pollo': 2.6, 'Ensalada César': 2.5, 'Pollo rebozado': 2.3,
   'Filete de pollo empanado': 2.2, 'Tiras de pollo crujiente': 2.6, 'Escalope de ternera empanado': 3,
-  'Alitas de pollo fritas': 4.8, 'Alitas de pollo al horno': 3.8, 'Merluza a la romana': 1.7, 'Boquerones fritos': 2.6,
+  'Alitas de pollo fritas': 4.8, 'Alitas de pollo al horno': 3.8, 'Alitas de pollo a la brasa': 3.5, 'Merluza a la romana': 1.7, 'Boquerones fritos': 2.6,
   'Pescaíto frito': 2.2, 'Rabas (chipirones fritos)': 1.6, 'Gambas en gabardina': 1.8, 'Croquetas de bacalao': 3.8,
   'Aros de cebolla': 3, 'Berenjenas fritas': 2, 'Calabacín rebozado': 1.7, 'Pimientos de Padrón fritos': 1.1,
   'Huevo frito': 3.6, 'Huevos rotos con jamón': 3.4, 'Huevos revueltos': 3.3, 'Revuelto de setas': 2.3, 'Patatas gajo': 1.5,

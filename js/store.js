@@ -102,6 +102,7 @@ export async function ensureSeed() {
 // ---------- Búsqueda ----------
 // Sin tildes ni mayúsculas, y vale con escribir trozos de palabras en cualquier orden
 export const norm = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const SYN = { ala: 'alita', alas: 'alitas' };
 export function matchScore(q, ...fields) {
   const words = norm(q).split(/\s+/).filter(Boolean);
   if (!words.length) return 1;
@@ -110,7 +111,10 @@ export function matchScore(q, ...fields) {
     // Faltas típicas: sin h, b/v, ll/y (orchata → horchata, cerbeza → cerveza)
     const loose = (t) => t.replace(/h/g, '').replace(/v/g, 'b').replace(/ll/g, 'y');
     const lh = loose(hay);
-    return words.every((w) => lh.includes(loose(w))) ? 0.5 : 0;
+    if (words.every((w) => lh.includes(loose(w)))) return 0.5;
+    // Otras formas de llamarlo (alas de pollo → alitas)
+    const syn = words.map((w) => SYN[w] || w);
+    return syn.every((w) => hay.includes(w)) ? 0.5 : 0;
   }
   const name = norm(fields[0]);
   return name.startsWith(words[0]) ? 3 : name.split(/[^a-z0-9ñ]+/).some((t) => t.startsWith(words[0])) ? 2 : 1;
