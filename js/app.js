@@ -136,5 +136,18 @@ start();
 
 // Funcionar sin conexión e instalarse en el móvil
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then((reg) => {
+    // Al volver a la app (estaba en segundo plano), mira si hay versión nueva
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+  }));
+  // Versión nueva lista: recarga para usarla, esperando a que no estés escribiendo ni con una hoja abierta
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloading) return;
+    const busy = () => document.activeElement?.matches('input, textarea, select') || document.querySelector('.sheet-wrap');
+    const go = () => { reloading = true; sessionStorage.setItem('baku-keep-scroll', '1'); location.reload(); };
+    if (!busy()) return go();
+    const t = setInterval(() => { if (!busy()) { clearInterval(t); go(); } }, 2000);
+  });
 }
