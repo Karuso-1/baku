@@ -105,7 +105,7 @@ export const FIBRA = {
   'Macarrones con chorizo': 1.5, 'Espaguetis a la boloñesa': 1.8, 'Espaguetis a la carbonara': 1.2, 'Ramen': 0.8,
   'Sopa de fideos con pollo': 0.4, 'Menestra de verduras': 3, 'Bocadillo de lomo con queso': 2, 'Croissant mixto': 1.5,
   'Quiche lorraine': 0.8, 'Perrito caliente': 1.2, 'Hamburguesa con queso': 1.3, 'Hamburguesa de pollo crujiente': 1.5,
-  'Pizza pepperoni': 1.8, 'Fajitas de pollo': 1.8, 'Burrito de carne': 2.5, 'Tacos de carne': 2.5, 'French tacos': 1.5, 'Tequeños': 1, 'Pulpo a la gallega': 0.8,
+  'Pizza pepperoni': 1.8, 'Fajitas de pollo': 1.8, 'Burrito de carne': 2.5, 'Tacos de carne': 2.5, 'Galletas de avena con chocolate KAFFEREP': 3, 'French tacos': 1.5, 'Tequeños': 1, 'Pulpo a la gallega': 0.8,
   'Callos': 0.5, 'Migas': 2.5, 'Patatas a la riojana': 1.5, 'Cocido madrileño': 2.5, 'Caldo gallego': 2, 'Marmitako': 1.2,
   'Merluza en salsa verde': 0.3, 'Zarzuela de pescado': 0.5, 'Arroz al horno': 1.8, 'Pollo asado con patatas': 0.9,
   'Pimientos rellenos': 1.8, 'Berenjena rellena': 2.2, 'Calabacín relleno': 1.2, 'Tortilla de calabacín': 0.8,

@@ -7,7 +7,7 @@
 //   Alérgenos (los 14 de la UE): gl gluten · cr crustáceos · hu huevo · pe pescado · ca cacahuete · so soja
 //   la leche · fc frutos de cáscara · ap apio · mo mostaza · se sésamo · su sulfitos · al altramuces · ml moluscos
 export const CATEGORIES = ['Proteínas', 'Legumbres', 'Hidratos', 'Verduras', 'Frutas', 'Lácteos', 'Grasas', 'Bebidas', 'Platos', 'Otros'];
-export const CATALOG_VERSION = 14;
+export const CATALOG_VERSION = 15;
 
 const f = (name, cat, kcal, p, h, g, portions = [], tags = '') => ({ name, cat, kcal, p, h, g, portions, tags: tags.split(' ').filter(Boolean) });
 const r = (name, g, def = false) => ({ name, g, default: def });
@@ -517,6 +517,7 @@ const MORE = [
   f('Galletas de chocolate', O, 500, 6, 64, 24, [r('2 galletas', 25, true)], 'gl la'),
   f('Galletas rellenas de crema', O, 480, 5, 70, 20, [r('2 galletas', 25, true)], 'gl la'),
   f('Galletas sin gluten', O, 470, 5, 70, 19, [r('3 galletas', 25, true)]),
+  { ...f('Galletas de avena con chocolate KAFFEREP', O, 508, 5, 61, 26, [r('1 galleta', 20, true), r('3 galletas', 60)], 'A gl hu'), brand: 'IKEA', sal: 0.65 },
   f('Crackers', O, 440, 10, 68, 13, [r('5 crackers', 25, true)], 'gl'),
   f('Barrita de cereales', O, 400, 6, 70, 10, [r('1 barrita', 25, true)], 'gl'),
   f('Barrita de proteínas', O, 360, 33, 33, 12, [r('1 barrita', 60, true)], 'la so'),
